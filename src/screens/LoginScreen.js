@@ -7,33 +7,25 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import strings from '../localization/strings';
 
 const focusAreas = [
-  'Klatka',
-  'Triceps',
-  'Miesnie grzbietu',
-  'Biceps',
-  'Barki',
-  'Brzuch',
-  'Przedramie',
-  'Kaptury',
-  'Posladki',
-  'Czworoglowe nog',
-  'Dwuglowe nog',
-  'Lydki',
+  strings.onboarding.focusAreas.chest,
+  strings.onboarding.focusAreas.triceps,
+  strings.onboarding.focusAreas.back,
+  strings.onboarding.focusAreas.biceps,
+  strings.onboarding.focusAreas.shoulders,
+  strings.onboarding.focusAreas.abs,
+  strings.onboarding.focusAreas.forearms,
+  strings.onboarding.focusAreas.traps,
+  strings.onboarding.focusAreas.glutes,
+  strings.onboarding.focusAreas.quads,
+  strings.onboarding.focusAreas.hamstrings,
+  strings.onboarding.focusAreas.calves,
 ];
 
-const steps = [
-  'Jaka jest Twoja plec?',
-  'Jaki masz wzrost (cm)?',
-  'Ile wazysz (kg)?',
-  'Ile masz lat?',
-  'Jaki jest Twoj glowny cel?',
-  'Na ktorych partiach ciala chcesz sie skupic?',
-  'Jaki masz poziom zaawansowania?',
-  'Ile razy w tygodniu chcesz cwiczyc?',
-  'Jakie masz wyposazenie?',
-];
+const steps = strings.onboarding.steps;
 
 export function LoginScreen({ onLogin }) {
   const [step, setStep] = useState(0);
@@ -53,6 +45,7 @@ export function LoginScreen({ onLogin }) {
   const canGoBack = step > 0;
   const isLastStep = step === steps.length - 1;
   const progress = `${step + 1}/${steps.length}`;
+  const progressPercent = ((step + 1) / steps.length) * 100;
 
   const isCurrentStepValid = () => {
     if (step === 0) return form.gender.length > 0;
@@ -70,7 +63,7 @@ export function LoginScreen({ onLogin }) {
   const goNext = () => {
     if (!isCurrentStepValid()) return;
     if (isLastStep) {
-      onLogin();
+      onLogin(form);
       return;
     }
     setStep((prev) => prev + 1);
@@ -112,12 +105,12 @@ export function LoginScreen({ onLogin }) {
       return (
         <View style={styles.optionsContainer}>
           {renderOptionButton({
-            label: 'Mezczyzna',
+            label: strings.onboarding.gender.male,
             selected: form.gender === 'male',
             onPress: () => setForm((prev) => ({ ...prev, gender: 'male' })),
           })}
           {renderOptionButton({
-            label: 'Kobieta',
+            label: strings.onboarding.gender.female,
             selected: form.gender === 'female',
             onPress: () => setForm((prev) => ({ ...prev, gender: 'female' })),
           })}
@@ -129,7 +122,7 @@ export function LoginScreen({ onLogin }) {
       return (
         <TextInput
           style={styles.input}
-          placeholder="Np. 180"
+          placeholder={strings.onboarding.placeholders.height}
           keyboardType="number-pad"
           value={form.height}
           onChangeText={(value) => setForm((prev) => ({ ...prev, height: value }))}
@@ -141,7 +134,7 @@ export function LoginScreen({ onLogin }) {
       return (
         <TextInput
           style={styles.input}
-          placeholder="Np. 82"
+          placeholder={strings.onboarding.placeholders.weight}
           keyboardType="number-pad"
           value={form.weight}
           onChangeText={(value) => setForm((prev) => ({ ...prev, weight: value }))}
@@ -153,7 +146,7 @@ export function LoginScreen({ onLogin }) {
       return (
         <TextInput
           style={styles.input}
-          placeholder="Np. 28"
+          placeholder={strings.onboarding.placeholders.age}
           keyboardType="number-pad"
           value={form.age}
           onChangeText={(value) => setForm((prev) => ({ ...prev, age: value }))}
@@ -165,12 +158,12 @@ export function LoginScreen({ onLogin }) {
       return (
         <View style={styles.optionsContainer}>
           {renderOptionButton({
-            label: 'Budowanie miesni',
+            label: strings.onboarding.goals.buildMuscle,
             selected: form.goal === 'build-muscle',
             onPress: () => setForm((prev) => ({ ...prev, goal: 'build-muscle' })),
           })}
           {renderOptionButton({
-            label: 'Chudniecie',
+            label: strings.onboarding.goals.fatLoss,
             selected: form.goal === 'fat-loss',
             onPress: () => setForm((prev) => ({ ...prev, goal: 'fat-loss' })),
           })}
@@ -196,17 +189,17 @@ export function LoginScreen({ onLogin }) {
       return (
         <View style={styles.optionsContainer}>
           {renderOptionButton({
-            label: 'Poczatkujacy',
+            label: strings.onboarding.experience.beginner,
             selected: form.experience === 'beginner',
             onPress: () => setForm((prev) => ({ ...prev, experience: 'beginner' })),
           })}
           {renderOptionButton({
-            label: 'Sredniozaawansowany',
+            label: strings.onboarding.experience.intermediate,
             selected: form.experience === 'intermediate',
             onPress: () => setForm((prev) => ({ ...prev, experience: 'intermediate' })),
           })}
           {renderOptionButton({
-            label: 'Zaawansowany',
+            label: strings.onboarding.experience.advanced,
             selected: form.experience === 'advanced',
             onPress: () => setForm((prev) => ({ ...prev, experience: 'advanced' })),
           })}
@@ -218,7 +211,7 @@ export function LoginScreen({ onLogin }) {
       return (
         <TextInput
           style={styles.input}
-          placeholder="Np. 4"
+          placeholder={strings.onboarding.placeholders.workoutsPerWeek}
           keyboardType="number-pad"
           value={form.workoutsPerWeek}
           onChangeText={(value) =>
@@ -232,22 +225,22 @@ export function LoginScreen({ onLogin }) {
       return (
         <View style={styles.optionsContainer}>
           {renderOptionButton({
-            label: 'Bez sprzetu',
+            label: strings.onboarding.equipment.bodyweight,
             selected: form.equipment === 'bodyweight',
             onPress: () => setForm((prev) => ({ ...prev, equipment: 'bodyweight' })),
           })}
           {renderOptionButton({
-            label: 'Hantle',
+            label: strings.onboarding.equipment.dumbbells,
             selected: form.equipment === 'dumbbells',
             onPress: () => setForm((prev) => ({ ...prev, equipment: 'dumbbells' })),
           })}
           {renderOptionButton({
-            label: 'Domowa silownia',
+            label: strings.onboarding.equipment.homeGym,
             selected: form.equipment === 'home-gym',
             onPress: () => setForm((prev) => ({ ...prev, equipment: 'home-gym' })),
           })}
           {renderOptionButton({
-            label: 'Pelna silownia',
+            label: strings.onboarding.equipment.fullGym,
             selected: form.equipment === 'full-gym',
             onPress: () => setForm((prev) => ({ ...prev, equipment: 'full-gym' })),
           })}
@@ -259,37 +252,53 @@ export function LoginScreen({ onLogin }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.progress}>Krok {progress}</Text>
-      <Text style={styles.title}>{currentStepLabel}</Text>
-      {renderStepContent()}
-      <View style={styles.actionsRow}>
-        <Pressable
-          style={[styles.actionButton, !canGoBack && styles.actionButtonDisabled]}
-          onPress={goBack}
-          disabled={!canGoBack}
-        >
-          <Text style={styles.actionButtonText}>Wstecz</Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.actionButton,
-            styles.actionButtonPrimary,
-            !isCurrentStepValid() && styles.actionButtonDisabled,
-          ]}
-          onPress={goNext}
-          disabled={!isCurrentStepValid()}
-        >
-          <Text style={[styles.actionButtonText, styles.actionButtonPrimaryText]}>
-            {isLastStep ? 'Zakoncz' : 'Dalej'}
-          </Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.stepperHeader}>
+          <View style={styles.stepperTopRow}>
+            <Text style={styles.progress}>
+              {strings.common.step} {progress}
+            </Text>
+            <Text style={styles.progressPercent}>{Math.round(progressPercent)}%</Text>
+          </View>
+          <View style={styles.stepperTrack}>
+            <View style={[styles.stepperFill, { width: `${progressPercent}%` }]} />
+          </View>
+        </View>
+        <Text style={styles.title}>{currentStepLabel}</Text>
+        {renderStepContent()}
+        <View style={styles.actionsRow}>
+          <Pressable
+            style={[styles.actionButton, !canGoBack && styles.actionButtonDisabled]}
+            onPress={goBack}
+            disabled={!canGoBack}
+          >
+            <Text style={styles.actionButtonText}>{strings.common.back}</Text>
+          </Pressable>
+          <Pressable
+            style={[
+              styles.actionButton,
+              styles.actionButtonPrimary,
+              !isCurrentStepValid() && styles.actionButtonDisabled,
+            ]}
+            onPress={goNext}
+            disabled={!isCurrentStepValid()}
+          >
+            <Text style={[styles.actionButtonText, styles.actionButtonPrimaryText]}>
+              {isLastStep ? strings.common.finish : strings.common.next}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
   container: {
     minHeight: '100%',
     padding: 24,
@@ -301,6 +310,31 @@ const styles = StyleSheet.create({
     color: '#555',
     fontSize: 14,
     fontWeight: '600',
+  },
+  stepperHeader: {
+    gap: 8,
+  },
+  stepperTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  progressPercent: {
+    color: '#2563eb',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  stepperTrack: {
+    width: '100%',
+    height: 8,
+    borderRadius: 999,
+    backgroundColor: '#e5e7eb',
+    overflow: 'hidden',
+  },
+  stepperFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: '#3b82f6',
   },
   title: {
     fontSize: 26,
