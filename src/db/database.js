@@ -27,6 +27,7 @@ export async function initializeDatabase() {
       focus_areas TEXT NOT NULL,
       experience TEXT NOT NULL,
       workouts_per_week INTEGER NOT NULL,
+      training_days TEXT NOT NULL DEFAULT '[]',
       equipment TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
@@ -61,6 +62,9 @@ export async function initializeDatabase() {
   await db.execAsync(
     `ALTER TABLE user_profile ADD COLUMN account_code TEXT;`
   ).catch(() => {});
+  await db.execAsync(
+    `ALTER TABLE user_profile ADD COLUMN training_days TEXT NOT NULL DEFAULT '[]';`
+  ).catch(() => {});
 
   await seedExercises();
 }
@@ -89,8 +93,8 @@ export async function saveOnboardingProfile(profile) {
   const createdAt = new Date().toISOString();
   const result = await db.runAsync(
     `INSERT INTO user_profile
-    (account_code, gender, height, weight, age, goal, focus_areas, experience, workouts_per_week, equipment, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    (account_code, gender, height, weight, age, goal, focus_areas, experience, workouts_per_week, training_days, equipment, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       profile.accountCode ?? null,
       profile.gender,
@@ -101,6 +105,7 @@ export async function saveOnboardingProfile(profile) {
       JSON.stringify(profile.focusAreas),
       profile.experience,
       Number(profile.workoutsPerWeek),
+      JSON.stringify(profile.trainingDays ?? []),
       profile.equipment,
       createdAt,
     ]
@@ -120,6 +125,7 @@ export async function getLatestProfile() {
   return {
     ...row,
     focus_areas: JSON.parse(row.focus_areas ?? '[]'),
+    training_days: JSON.parse(row.training_days ?? '[]'),
   };
 }
 
@@ -199,8 +205,8 @@ export async function replaceLocalDataFromCloud(payload) {
 
   const profileResult = await db.runAsync(
     `INSERT INTO user_profile
-    (account_code, gender, height, weight, age, goal, focus_areas, experience, workouts_per_week, equipment, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    (account_code, gender, height, weight, age, goal, focus_areas, experience, workouts_per_week, training_days, equipment, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       payload.profile.account_code ?? null,
       payload.profile.gender,
@@ -211,6 +217,7 @@ export async function replaceLocalDataFromCloud(payload) {
       JSON.stringify(payload.profile.focus_areas ?? []),
       payload.profile.experience,
       Number(payload.profile.workouts_per_week),
+      JSON.stringify(payload.profile.training_days ?? []),
       payload.profile.equipment,
       payload.profile.created_at ?? new Date().toISOString(),
     ]

@@ -100,6 +100,7 @@ export function ProfileScreen({ onLogout }) {
       focusAreas: profile.focus_areas ?? [],
       experience: profile.experience,
       workoutsPerWeek: String(profile.workouts_per_week),
+      trainingDays: profile.training_days ?? [],
       equipment: profile.equipment,
     });
     try {

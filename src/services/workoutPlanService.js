@@ -19,6 +19,19 @@ function normalizeMuscle(name) {
   return String(name).toLowerCase();
 }
 
+function normalizeTrainingDays(trainingDays, workoutsPerWeek) {
+  const sanitized = (trainingDays ?? [])
+    .map((day) => Number(day))
+    .filter((day) => Number.isInteger(day) && day >= 1 && day <= 7);
+
+  if (sanitized.length > 0) {
+    return Array.from(new Set(sanitized));
+  }
+
+  const fallbackCount = Math.max(2, Math.min(6, Number(workoutsPerWeek) || 3));
+  return Array.from({ length: fallbackCount }, (_, idx) => idx + 1);
+}
+
 export async function generateAndSaveWorkoutPlan(profileId, profile) {
   const availableExercises = await getExercisesForEquipment(profile.equipment);
   const goalSetup = repsByGoal[profile.goal] ?? repsByGoal['build-muscle'];
@@ -35,12 +48,12 @@ export async function generateAndSaveWorkoutPlan(profileId, profile) {
   );
 
   const pool = matching.length > 0 ? matching : fallback;
-  const workoutsPerWeek = Math.max(2, Math.min(6, Number(profile.workoutsPerWeek) || 3));
+  const trainingDays = normalizeTrainingDays(profile.trainingDays, profile.workoutsPerWeek);
   const exercisesPerDay = 5;
 
   const planRows = [];
   let cursor = 0;
-  for (let day = 1; day <= workoutsPerWeek; day += 1) {
+  for (const day of trainingDays) {
     for (let slot = 0; slot < exercisesPerDay; slot += 1) {
       const exercise = pool[(cursor + slot) % pool.length];
       if (!exercise) continue;

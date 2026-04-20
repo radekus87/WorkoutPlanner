@@ -25,6 +25,16 @@ const focusAreas = [
   strings.onboarding.focusAreas.calves,
 ];
 
+const weekdayOptions = [
+  { key: 1, label: strings.onboarding.weekdays.monday },
+  { key: 2, label: strings.onboarding.weekdays.tuesday },
+  { key: 3, label: strings.onboarding.weekdays.wednesday },
+  { key: 4, label: strings.onboarding.weekdays.thursday },
+  { key: 5, label: strings.onboarding.weekdays.friday },
+  { key: 6, label: strings.onboarding.weekdays.saturday },
+  { key: 7, label: strings.onboarding.weekdays.sunday },
+];
+
 const steps = strings.onboarding.steps;
 
 export function LoginScreen({ onLogin }) {
@@ -37,7 +47,7 @@ export function LoginScreen({ onLogin }) {
     goal: '',
     focusAreas: [],
     experience: '',
-    workoutsPerWeek: '',
+    trainingDays: [],
     equipment: '',
   });
 
@@ -55,7 +65,7 @@ export function LoginScreen({ onLogin }) {
     if (step === 4) return form.goal.length > 0;
     if (step === 5) return form.focusAreas.length > 0;
     if (step === 6) return form.experience.length > 0;
-    if (step === 7) return form.workoutsPerWeek.length > 0;
+    if (step === 7) return form.trainingDays.length > 0;
     if (step === 8) return form.equipment.length > 0;
     return false;
   };
@@ -63,7 +73,10 @@ export function LoginScreen({ onLogin }) {
   const goNext = () => {
     if (!isCurrentStepValid()) return;
     if (isLastStep) {
-      onLogin(form);
+      onLogin({
+        ...form,
+        workoutsPerWeek: String(form.trainingDays.length),
+      });
       return;
     }
     setStep((prev) => prev + 1);
@@ -82,6 +95,18 @@ export function LoginScreen({ onLogin }) {
         focusAreas: alreadySelected
           ? prev.focusAreas.filter((item) => item !== area)
           : [...prev.focusAreas, area],
+      };
+    });
+  };
+
+  const toggleTrainingDay = (dayNumber) => {
+    setForm((prev) => {
+      const alreadySelected = prev.trainingDays.includes(dayNumber);
+      return {
+        ...prev,
+        trainingDays: alreadySelected
+          ? prev.trainingDays.filter((item) => item !== dayNumber)
+          : [...prev.trainingDays, dayNumber],
       };
     });
   };
@@ -209,15 +234,15 @@ export function LoginScreen({ onLogin }) {
 
     if (step === 7) {
       return (
-        <TextInput
-          style={styles.input}
-          placeholder={strings.onboarding.placeholders.workoutsPerWeek}
-          keyboardType="number-pad"
-          value={form.workoutsPerWeek}
-          onChangeText={(value) =>
-            setForm((prev) => ({ ...prev, workoutsPerWeek: value }))
-          }
-        />
+        <View style={styles.optionsContainer}>
+          {weekdayOptions.map((day) =>
+            renderOptionButton({
+              label: day.label,
+              selected: form.trainingDays.includes(day.key),
+              onPress: () => toggleTrainingDay(day.key),
+            })
+          )}
+        </View>
       );
     }
 

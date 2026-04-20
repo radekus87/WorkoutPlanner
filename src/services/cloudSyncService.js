@@ -32,6 +32,7 @@ export async function pushToCloudByEmail(email) {
       focus_areas: profile.focus_areas,
       experience: profile.experience,
       workouts_per_week: profile.workouts_per_week,
+      training_days: profile.training_days ?? [],
       equipment: profile.equipment,
       created_at: profile.created_at,
     },

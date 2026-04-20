@@ -1,6 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { HomeScreen } from '../screens/HomeScreen';
+import { DietScreen } from '../screens/DietScreen';
+import { TrainerScreen } from '../screens/TrainerScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import strings from '../localization/strings';
 
@@ -18,10 +20,30 @@ export function MainTabs({ onLogout }) {
           backgroundColor: '#fff',
         },
         tabBarIcon: ({ color, size, focused }) => {
-          if (route.name === 'Home') {
+          if (route.name === 'Workout') {
             return (
               <Ionicons
-                name={focused ? 'home' : 'home-outline'}
+                name={focused ? 'barbell' : 'barbell-outline'}
+                size={size}
+                color={color}
+              />
+            );
+          }
+
+          if (route.name === 'Diet') {
+            return (
+              <Ionicons
+                name={focused ? 'restaurant' : 'restaurant-outline'}
+                size={size}
+                color={color}
+              />
+            );
+          }
+
+          if (route.name === 'Trainer') {
+            return (
+              <Ionicons
+                name={focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline'}
                 size={size}
                 color={color}
               />
@@ -38,8 +60,14 @@ export function MainTabs({ onLogout }) {
         },
       })}
     >
-      <Tab.Screen name="Home" options={{ title: strings.tabs.home }}>
+      <Tab.Screen name="Workout" options={{ title: strings.tabs.workout }}>
         {() => <HomeScreen />}
+      </Tab.Screen>
+      <Tab.Screen name="Diet" options={{ title: strings.tabs.diet }}>
+        {() => <DietScreen />}
+      </Tab.Screen>
+      <Tab.Screen name="Trainer" options={{ title: strings.tabs.trainer }}>
+        {() => <TrainerScreen />}
       </Tab.Screen>
       <Tab.Screen name="Profile" options={{ title: strings.tabs.profile }}>
         {() => <ProfileScreen onLogout={onLogout} />}

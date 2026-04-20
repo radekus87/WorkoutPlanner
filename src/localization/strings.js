@@ -13,9 +13,20 @@ const translations = {
       regenerate: 'Regenerate plan',
       done: 'Mark day as done',
       completed: 'Completed',
+      weekdays: {
+        monday: 'Monday',
+        tuesday: 'Tuesday',
+        wednesday: 'Wednesday',
+        thursday: 'Thursday',
+        friday: 'Friday',
+        saturday: 'Saturday',
+        sunday: 'Sunday',
+      },
     },
     tabs: {
-      home: 'Home',
+      workout: 'Workout',
+      diet: 'Diet',
+      trainer: 'Trener',
       profile: 'Profile',
     },
     welcome: {
@@ -52,14 +63,13 @@ const translations = {
         'What is your main goal?',
         'Which body parts do you want to focus on?',
         'What is your experience level?',
-        'How many times per week do you want to train?',
+        'Which days do you want to train?',
         'What equipment do you have?',
       ],
       placeholders: {
         height: 'e.g. 180',
         weight: 'e.g. 82',
         age: 'e.g. 28',
-        workoutsPerWeek: 'e.g. 4',
       },
       gender: {
         male: 'Male',
@@ -87,6 +97,15 @@ const translations = {
         beginner: 'Beginner',
         intermediate: 'Intermediate',
         advanced: 'Advanced',
+      },
+      weekdays: {
+        monday: 'Monday',
+        tuesday: 'Tuesday',
+        wednesday: 'Wednesday',
+        thursday: 'Thursday',
+        friday: 'Friday',
+        saturday: 'Saturday',
+        sunday: 'Sunday',
       },
       equipment: {
         bodyweight: 'No equipment',

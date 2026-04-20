@@ -47,6 +47,15 @@ export function HomeScreen() {
   }, {});
 
   const dayKeys = Object.keys(groupedPlan).map(Number).sort((a, b) => a - b);
+  const weekdayLabels = {
+    1: strings.common.weekdays.monday,
+    2: strings.common.weekdays.tuesday,
+    3: strings.common.weekdays.wednesday,
+    4: strings.common.weekdays.thursday,
+    5: strings.common.weekdays.friday,
+    6: strings.common.weekdays.saturday,
+    7: strings.common.weekdays.sunday,
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -60,7 +69,7 @@ export function HomeScreen() {
           dayKeys.map((day) => (
             <View key={day} style={styles.dayCard}>
               <Text style={styles.dayTitle}>
-                {strings.home.day} {day}
+                {weekdayLabels[day] ?? `${strings.home.day} ${day}`}
               </Text>
               <Pressable
                 style={[
