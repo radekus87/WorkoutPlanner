@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { WorkoutNavigator } from './WorkoutNavigator';
 import { DietScreen } from '../screens/DietScreen';
 import { TrainerScreen } from '../screens/TrainerScreen';
@@ -17,6 +18,15 @@ export function MainTabs({ onLogout }) {
         tabBarStyle: {
           borderTopColor: '#e2e8f0',
           backgroundColor: '#fff',
+        },
+        tabBarIcon: ({ color, size, focused }) => {
+          const icons = {
+            Workout: focused ? 'barbell' : 'barbell-outline',
+            Diet: focused ? 'restaurant' : 'restaurant-outline',
+            Trainer: focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline',
+            Profile: focused ? 'person' : 'person-outline',
+          };
+          return <Ionicons name={icons[route.name] ?? 'ellipse-outline'} size={size} color={color} />;
         },
       })}
     >
