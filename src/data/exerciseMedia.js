@@ -1,3 +1,5 @@
+const sharedTrainingVideo = require('../../assets/exercises/videos/ab-wheel-all-the-way-out.mp4');
+
 export const exerciseMediaByName = {
   'Push-ups': {
     gif: require('../../assets/exercises/gifs/push-ups.gif'),
@@ -108,3 +110,7 @@ export const exerciseMediaByName = {
       'Keep elbows by your sides and extend forearms down. Squeeze triceps at full extension.',
   },
 };
+
+Object.values(exerciseMediaByName).forEach((item) => {
+  item.video = sharedTrainingVideo;
+});

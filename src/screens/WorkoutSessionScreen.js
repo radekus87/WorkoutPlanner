@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Video from 'react-native-video';
 import {
   clearWorkoutProgress,
   markWorkoutDayCompleted,
@@ -233,7 +234,15 @@ export function WorkoutSessionScreen({ route, navigation }) {
 
         <View style={styles.exerciseCard}>
           <Text style={styles.exerciseName}>{currentExercise.exercise_name}</Text>
-          <Image source={exerciseMeta.gif} style={styles.exerciseGif} resizeMode="cover" />
+          <Video
+            source={exerciseMeta.video}
+            style={styles.exerciseVideo}
+            resizeMode="cover"
+            repeat
+            paused={false}
+            muted
+            controls={false}
+          />
           <Text style={styles.description}>{exerciseMeta.description}</Text>
           <Text style={styles.meta}>Target muscle: {exerciseMeta.primaryMuscle}</Text>
           <Text style={styles.meta}>Difficulty: {exerciseMeta.difficulty}</Text>
@@ -321,11 +330,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   exerciseName: { fontSize: 20, fontWeight: '700', color: '#0f172a' },
-  exerciseGif: {
+  exerciseVideo: {
     width: '100%',
     height: 220,
     borderRadius: 10,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#0f172a',
   },
   description: { color: '#334155', lineHeight: 20 },
   meta: { color: '#475569', fontWeight: '600' },
