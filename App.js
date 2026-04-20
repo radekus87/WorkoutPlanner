@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Alert } from 'react-native';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -55,7 +55,7 @@ export default function App() {
         onLogin={handleOnboardingComplete}
         onLogout={() => setIsLoggedIn(false)}
       />
-      <StatusBar style="auto" />
+      <StatusBar barStyle="dark-content" />
     </SafeAreaProvider>
   );
 }

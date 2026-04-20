@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
-import * as Google from 'expo-auth-session/providers/google';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut } from 'firebase/auth';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import strings from '../localization/strings';
@@ -21,45 +19,39 @@ import {
 } from '../services/cloudSyncService';
 import { getFirebaseAuth } from '../services/firebaseClient';
 
-WebBrowser.maybeCompleteAuthSession();
-
 function GoogleSignInButton({ onSignedIn }) {
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    expoClientId: process.env.EXPO_PUBLIC_GOOGLE_EXPO_CLIENT_ID,
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  });
-
   const auth = getFirebaseAuth();
 
-  useEffect(() => {
-    const loginWithGoogle = async () => {
-      if (response?.type !== 'success') return;
-      const idToken = response.params?.id_token;
+  const signInWithGoogle = async () => {
+    try {
+      const webClientId = process.env.GOOGLE_WEB_CLIENT_ID;
+      if (!webClientId) {
+        Alert.alert('Google login failed', 'Missing GOOGLE_WEB_CLIENT_ID.');
+        return;
+      }
+      GoogleSignin.configure({
+        webClientId,
+      });
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const result = await GoogleSignin.signIn();
+      const idToken = result?.data?.idToken ?? result?.idToken;
+
       if (!idToken) {
         Alert.alert('Google login failed', 'Missing Google id token.');
         return;
       }
-
       const credential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(auth, credential);
       await syncLatestProfileToCloud();
       onSignedIn?.(auth.currentUser ?? null);
       Alert.alert('Signed in', 'Google login successful. Data synced to cloud.');
-    };
-
-    loginWithGoogle().catch((error) => {
+    } catch (error) {
       Alert.alert('Google login failed', error.message);
-    });
-  }, [auth, onSignedIn, response]);
+    }
+  };
 
   return (
-    <Pressable
-      style={styles.actionButton}
-      onPress={() => promptAsync()}
-      disabled={!request}
-    >
+    <Pressable style={styles.actionButton} onPress={signInWithGoogle}>
       <Text style={styles.actionButtonText}>Sign in with Google</Text>
     </Pressable>
   );
@@ -69,12 +61,7 @@ export function ProfileScreen({ onLogout }) {
   const [profile, setProfile] = useState(null);
   const [firebaseUser, setFirebaseUser] = useState(null);
   const auth = getFirebaseAuth();
-  const hasGoogleClientId =
-    Platform.OS === 'android'
-      ? Boolean(process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID)
-      : Platform.OS === 'ios'
-        ? Boolean(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID)
-        : Boolean(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID);
+  const hasGoogleClientId = Boolean(process.env.GOOGLE_WEB_CLIENT_ID);
 
   useEffect(() => {
     const load = async () => {
@@ -101,6 +88,7 @@ export function ProfileScreen({ onLogout }) {
       experience: profile.experience,
       workoutsPerWeek: String(profile.workouts_per_week),
       trainingDays: profile.training_days ?? [],
+      restSeconds: String(profile.rest_seconds ?? 60),
       equipment: profile.equipment,
     });
     try {
@@ -154,13 +142,7 @@ export function ProfileScreen({ onLogout }) {
         <View style={styles.missingConfigBox}>
           <Text style={styles.missingConfigTitle}>Google sign-in not configured</Text>
           <Text style={styles.hint}>
-            Add
-            {Platform.OS === 'android'
-              ? ' EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID'
-              : Platform.OS === 'ios'
-                ? ' EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID'
-                : ' EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'}{' '}
-            to `.env`, then restart the app.
+            Add GOOGLE_WEB_CLIENT_ID to `.env`, then restart the app.
           </Text>
         </View>
       )}
@@ -168,6 +150,7 @@ export function ProfileScreen({ onLogout }) {
         <Pressable
           style={[styles.actionButton, styles.secondaryActionButton]}
           onPress={async () => {
+            await GoogleSignin.signOut().catch(() => {});
             await signOut(auth);
             Alert.alert('Signed out', 'Google session ended.');
           }}
