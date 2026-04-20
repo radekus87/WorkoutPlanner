@@ -9,6 +9,7 @@ import {
   ensureFirebaseConfigured,
   getFirebaseAuth,
   getFirebaseFirestore,
+  isFirebaseConfigured,
 } from './firebaseClient';
 
 export async function pushToCloudByEmail(email) {
@@ -61,6 +62,9 @@ export async function pullFromCloudByEmail(email) {
 }
 
 export async function syncLatestProfileToCloud() {
+  if (!isFirebaseConfigured()) {
+    return;
+  }
   const auth = getFirebaseAuth();
   const email = auth.currentUser?.email;
   if (!email) {

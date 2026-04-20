@@ -10,6 +10,7 @@ import {
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut } from 'firebase/auth';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GOOGLE_WEB_CLIENT_ID } from '@env';
 import strings from '../localization/strings';
 import { getLatestProfile } from '../db/database';
 import { generateAndSaveWorkoutPlan } from '../services/workoutPlanService';
@@ -17,14 +18,14 @@ import {
   pullFromCloudByEmail,
   syncLatestProfileToCloud,
 } from '../services/cloudSyncService';
-import { getFirebaseAuth } from '../services/firebaseClient';
+import { getFirebaseAuth, isFirebaseConfigured } from '../services/firebaseClient';
 
 function GoogleSignInButton({ onSignedIn }) {
   const auth = getFirebaseAuth();
 
   const signInWithGoogle = async () => {
     try {
-      const webClientId = process.env.GOOGLE_WEB_CLIENT_ID;
+      const webClientId = GOOGLE_WEB_CLIENT_ID;
       if (!webClientId) {
         Alert.alert('Google login failed', 'Missing GOOGLE_WEB_CLIENT_ID.');
         return;
@@ -60,8 +61,9 @@ function GoogleSignInButton({ onSignedIn }) {
 export function ProfileScreen({ onLogout }) {
   const [profile, setProfile] = useState(null);
   const [firebaseUser, setFirebaseUser] = useState(null);
-  const auth = getFirebaseAuth();
-  const hasGoogleClientId = Boolean(process.env.GOOGLE_WEB_CLIENT_ID);
+  const hasFirebaseConfig = isFirebaseConfigured();
+  const auth = hasFirebaseConfig ? getFirebaseAuth() : null;
+  const hasGoogleClientId = Boolean(GOOGLE_WEB_CLIENT_ID) && hasFirebaseConfig;
 
   useEffect(() => {
     const load = async () => {
@@ -74,7 +76,10 @@ export function ProfileScreen({ onLogout }) {
     load();
   }, []);
 
-  useEffect(() => onAuthStateChanged(auth, setFirebaseUser), [auth]);
+  useEffect(() => {
+    if (!auth) return undefined;
+    return onAuthStateChanged(auth, setFirebaseUser);
+  }, [auth]);
 
   const regeneratePlan = async () => {
     if (!profile) return;
@@ -142,7 +147,7 @@ export function ProfileScreen({ onLogout }) {
         <View style={styles.missingConfigBox}>
           <Text style={styles.missingConfigTitle}>Google sign-in not configured</Text>
           <Text style={styles.hint}>
-            Add GOOGLE_WEB_CLIENT_ID to `.env`, then restart the app.
+            Add FIREBASE_* and GOOGLE_WEB_CLIENT_ID to `.env`, then restart the app.
           </Text>
         </View>
       )}
@@ -151,7 +156,9 @@ export function ProfileScreen({ onLogout }) {
           style={[styles.actionButton, styles.secondaryActionButton]}
           onPress={async () => {
             await GoogleSignin.signOut().catch(() => {});
-            await signOut(auth);
+            if (auth) {
+              await signOut(auth);
+            }
             Alert.alert('Signed out', 'Google session ended.');
           }}
         >

@@ -26,6 +26,7 @@
   "private": true,
   "devDependencies": {
     "@react-native-community/cli": "^20.0.2",
-    "@react-native/metro-config": "^0.81.5"
+    "@react-native/metro-config": "^0.81.5",
+    "react-native-dotenv": "^3.4.11"
   }
 }
